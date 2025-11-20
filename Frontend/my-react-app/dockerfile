@@ -1,0 +1,31 @@
+# ============================
+# 1. BUILD FRONTEND (React + Vite)
+# ============================
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+
+
+# ============================
+# 2. SERVE BẰNG NGINX
+# ============================
+FROM nginx:stable-alpine
+
+RUN rm -rf /usr/share/nginx/html/*
+
+# Vite build ra thư mục dist
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# Nếu dùng React Router cần file nginx.conf
+# COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
